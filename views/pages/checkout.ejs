@@ -1,0 +1,91 @@
+<div id="app" class="max-w-[1440px] mx-auto px-6 md:px-16 pt-12 md:pt-14 pb-20 md:pb-[104px]">
+  <h1 class="font-display font-black text-5xl md:text-[56px] text-ink mb-10">結帳</h1>
+
+  <div v-if="loading" class="flex justify-center py-16">
+    <div class="w-8 h-8 border-4 border-peony border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div v-else class="flex flex-col lg:flex-row gap-12 lg:gap-24">
+    <!-- Form -->
+    <div class="flex-1 flex flex-col gap-6">
+      <h2 class="font-display font-bold text-[28px] text-ink">收件資訊</h2>
+
+      <div class="flex flex-col gap-2">
+        <label for="recipientName" class="text-sm font-medium text-ink">收件人姓名</label>
+        <input
+          id="recipientName"
+          v-model="form.recipientName"
+          type="text"
+          placeholder="請輸入收件人姓名"
+          class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+          :class="errors.recipientName ? 'border-danger' : 'border-line'"
+        />
+        <p v-if="errors.recipientName" class="text-[13px] text-danger">{{ errors.recipientName }}</p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="recipientEmail" class="text-sm font-medium text-ink">Email</label>
+        <input
+          id="recipientEmail"
+          v-model="form.recipientEmail"
+          type="email"
+          placeholder="請輸入 Email"
+          class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+          :class="errors.recipientEmail ? 'border-danger' : 'border-line'"
+        />
+        <p v-if="errors.recipientEmail" class="text-[13px] text-danger">{{ errors.recipientEmail }}</p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="recipientAddress" class="text-sm font-medium text-ink">收件地址</label>
+        <input
+          id="recipientAddress"
+          v-model="form.recipientAddress"
+          type="text"
+          placeholder="請輸入收件地址"
+          class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+          :class="errors.recipientAddress ? 'border-danger' : 'border-line'"
+        />
+        <p v-if="errors.recipientAddress" class="text-[13px] text-danger">{{ errors.recipientAddress }}</p>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <aside class="lg:w-[480px] shrink-0 self-start bg-petal p-9 flex flex-col gap-5">
+      <h2 class="font-display font-bold text-[26px] text-ink">訂單摘要</h2>
+      <div class="flex flex-col gap-4">
+        <div v-for="item in cartItems" :key="item.id" class="flex items-center gap-4">
+          <img
+            :src="item.product.image_url || 'https://images.unsplash.com/photo-1490750967868-88aa4f44baee?w=150'"
+            :alt="item.product.name"
+            class="w-16 h-16 object-cover shrink-0"
+          />
+          <div class="flex-1 min-w-0">
+            <p class="text-[15px] font-medium text-ink">{{ item.product.name }}</p>
+            <p class="text-[13px] text-muted">數量 {{ item.quantity }}</p>
+          </div>
+          <span class="text-[15px] text-ink">NT$ {{ (item.product.price * item.quantity).toLocaleString() }}</span>
+        </div>
+      </div>
+      <div class="flex justify-between text-[15px]">
+        <span class="text-muted">商品小計</span>
+        <span class="text-ink">NT$ {{ cartTotal.toLocaleString() }}</span>
+      </div>
+      <div class="flex justify-between text-[15px]">
+        <span class="text-muted">運費</span>
+        <span class="text-ink">{{ cartTotal >= 500 ? '免運' : 'NT$ 150' }}</span>
+      </div>
+      <div class="flex justify-between items-center border-t border-ink pt-5">
+        <span class="text-[17px] font-bold text-ink">總計</span>
+        <span class="font-bold text-3xl text-peony">NT$ {{ (cartTotal + (cartTotal >= 500 ? 0 : 150)).toLocaleString() }}</span>
+      </div>
+      <button
+        @click="submitOrder"
+        :disabled="submitting"
+        class="w-full h-14 bg-peony text-white font-bold rounded-full hover:bg-peony-dark transition-colors disabled:opacity-50"
+      >
+        {{ submitting ? '處理中...' : '確認送出訂單' }}
+      </button>
+    </aside>
+  </div>
+</div>

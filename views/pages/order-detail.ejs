@@ -1,0 +1,87 @@
+<div id="app" data-order-id="<%= orderId %>" data-payment-result="<%= paymentResult %>" class="max-w-[1440px] mx-auto px-6 md:px-16 pt-12 md:pt-14 pb-20 md:pb-[104px]">
+  <div v-if="loading" class="flex justify-center py-16">
+    <div class="w-8 h-8 border-4 border-peony border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <template v-else-if="order">
+    <!-- Payment Result Alert -->
+    <div
+      v-if="paymentResult && paymentMessages[paymentResult]"
+      class="rounded-lg px-6 py-4 mb-9 text-[15px] font-medium"
+      :class="paymentMessages[paymentResult].cls"
+    >
+      {{ paymentMessages[paymentResult].text }}
+    </div>
+
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-9">
+      <div class="flex flex-col gap-2.5">
+        <h1 class="font-display font-black text-5xl md:text-[56px] text-ink">訂單詳情</h1>
+        <p class="text-[15px] text-muted">訂單編號 {{ order.order_no }}，建立於 {{ new Date(order.created_at).toLocaleDateString('zh-TW') }}</p>
+      </div>
+      <span
+        class="text-[13px] font-bold px-4 py-1.5 rounded-full"
+        :class="statusMap[order.status]?.cls || 'bg-line text-muted'"
+      >
+        {{ statusMap[order.status]?.label || order.status }}
+      </span>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-12 lg:gap-[72px]">
+      <!-- Items -->
+      <div class="flex-1 overflow-x-auto">
+        <table class="w-full text-[15px]">
+          <thead>
+            <tr class="text-[13px] text-muted">
+              <th class="text-left pb-3.5 font-normal">商品名稱</th>
+              <th class="text-right pb-3.5 font-normal w-28">單價</th>
+              <th class="text-right pb-3.5 font-normal w-20">數量</th>
+              <th class="text-right pb-3.5 font-normal w-32">小計</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in order.items" :key="item.id" class="border-t border-line">
+              <td class="py-6 font-display font-bold text-xl text-ink">{{ item.product_name }}</td>
+              <td class="py-6 text-right text-muted">NT$ {{ item.product_price.toLocaleString() }}</td>
+              <td class="py-6 text-right text-ink">{{ item.quantity }}</td>
+              <td class="py-6 text-right font-bold text-ink">NT$ {{ (item.product_price * item.quantity).toLocaleString() }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Side -->
+      <aside class="lg:w-[420px] shrink-0 self-start bg-petal p-9 flex flex-col gap-5">
+        <h2 class="font-display font-bold text-[26px] text-ink">收件資訊</h2>
+        <div>
+          <p class="text-[13px] text-muted">收件人</p>
+          <p class="text-base text-ink">{{ order.recipient_name }}</p>
+        </div>
+        <div>
+          <p class="text-[13px] text-muted">Email</p>
+          <p class="text-base text-ink break-all">{{ order.recipient_email }}</p>
+        </div>
+        <div>
+          <p class="text-[13px] text-muted">地址</p>
+          <p class="text-base text-ink">{{ order.recipient_address }}</p>
+        </div>
+        <div class="flex justify-between items-center border-t border-ink pt-5">
+          <span class="text-[17px] font-bold text-ink">總計</span>
+          <span class="font-bold text-3xl text-peony">NT$ {{ order.total_amount.toLocaleString() }}</span>
+        </div>
+        <template v-if="order.status === 'pending'">
+          <a
+            :href="'/ecpay/payment/' + order.id"
+            class="w-full h-14 flex items-center justify-center bg-peony text-white font-bold rounded-full hover:bg-peony-dark transition-colors"
+          >前往付款</a>
+          <button
+            @click="checkPayment"
+            :disabled="paying"
+            class="w-full h-14 border border-ink text-ink font-bold rounded-full hover:bg-ink hover:text-white transition-colors disabled:opacity-50"
+          >
+            {{ paying ? '查詢中...' : '查詢付款狀態' }}
+          </button>
+        </template>
+      </aside>
+    </div>
+  </template>
+</div>

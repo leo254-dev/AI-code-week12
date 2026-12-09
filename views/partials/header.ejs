@@ -1,0 +1,27 @@
+<header class="sticky top-0 z-50 bg-paper border-b border-line">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between px-6 md:px-16 h-[76px]">
+    <a href="/" class="flex items-center gap-2.5 font-display font-black text-2xl text-ink">
+      <span class="w-3.5 h-3.5 rounded-full bg-peony"></span>
+      花漾生活
+    </a>
+
+    <nav class="flex items-center gap-5 md:gap-10 text-[15px] text-ink">
+      <a href="/" class="hover:text-peony transition-colors hidden sm:inline">商品列表</a>
+      <a href="/cart" class="flex items-center gap-1.5 hover:text-peony transition-colors">
+        購物車
+        <span
+          id="cart-badge"
+          class="bg-peony text-white text-[11px] font-bold rounded-full w-5 h-5 items-center justify-center"
+          style="display: none;"
+        ></span>
+      </a>
+      <a id="orders-link" href="/orders" class="hover:text-peony transition-colors" style="display: none;">
+        我的訂單
+      </a>
+    </nav>
+
+    <div id="auth-nav" class="flex items-center gap-4 text-sm">
+      <a href="/login" class="bg-ink text-white font-medium px-6 py-2.5 rounded-full hover:bg-forest transition-colors">登入</a>
+    </div>
+  </div>
+</header>

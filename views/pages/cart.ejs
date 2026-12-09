@@ -1,0 +1,103 @@
+<div id="app" class="max-w-[1440px] mx-auto px-6 md:px-16 pt-12 md:pt-14 pb-20 md:pb-[104px]">
+  <h1 class="font-display font-black text-5xl md:text-[56px] text-ink mb-9">購物車</h1>
+
+  <div v-if="loading" class="flex justify-center py-16">
+    <div class="w-8 h-8 border-4 border-peony border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div v-else-if="items.length === 0" class="flex flex-col items-center text-center gap-5 py-20">
+    <svg class="w-12 h-12 text-forest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <p class="font-display font-black text-4xl text-ink">購物車是空的</p>
+    <p class="text-muted">選一束花放進來，結帳前都可以再調整。</p>
+    <a href="/" class="bg-peony text-white font-bold px-9 py-3.5 rounded-full hover:bg-peony-dark transition-colors">去逛逛</a>
+  </div>
+
+  <template v-else>
+    <div class="flex items-center gap-2.5 mb-9 text-[15px] font-medium text-forest">
+      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <span v-if="total < 500" class="text-peony">再買 NT$ {{ (500 - total).toLocaleString() }} 即可享免運費</span>
+      <span v-else>已達免運門檻</span>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-12 lg:gap-[72px]">
+      <div class="flex-1">
+        <div
+          v-for="item in items"
+          :key="item.id"
+          class="flex flex-wrap md:flex-nowrap items-center gap-4 md:gap-7 py-7 border-t border-line"
+        >
+          <img
+            :src="item.product.image_url || 'https://images.unsplash.com/photo-1490750967868-88aa4f44baee?w=300'"
+            :alt="item.product.name"
+            class="w-24 h-24 md:w-32 md:h-32 object-cover shrink-0"
+          />
+          <div class="flex-1 min-w-[140px] flex flex-col gap-2">
+            <h3 class="font-display font-bold text-xl md:text-2xl text-ink">{{ item.product.name }}</h3>
+            <p class="text-[15px] text-muted">NT$ {{ item.product.price.toLocaleString() }}</p>
+          </div>
+
+          <div class="flex items-center border border-line rounded-lg overflow-hidden bg-white">
+            <button
+              @click="updateQuantity(item.id, item.quantity - 1)"
+              :disabled="item.quantity <= 1"
+              aria-label="減少數量"
+              class="w-10 h-10 flex items-center justify-center text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
+            >&minus;</button>
+            <span class="w-10 h-10 flex items-center justify-center font-bold text-ink">{{ item.quantity }}</span>
+            <button
+              @click="updateQuantity(item.id, item.quantity + 1)"
+              :disabled="item.quantity >= item.product.stock"
+              aria-label="增加數量"
+              class="w-10 h-10 flex items-center justify-center text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
+            >+</button>
+          </div>
+
+          <p class="w-28 text-right text-xl font-bold text-ink">NT$ {{ (item.product.price * item.quantity).toLocaleString() }}</p>
+
+          <button
+            @click="confirmDelete(item.id)"
+            aria-label="移除商品"
+            class="text-muted hover:text-danger transition-colors"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <aside class="lg:w-[420px] shrink-0 self-start bg-petal p-9 flex flex-col gap-5">
+        <h2 class="font-display font-bold text-[26px] text-ink">訂單金額</h2>
+        <div class="flex justify-between text-[15px]">
+          <span class="text-muted">商品小計</span>
+          <span class="text-ink">NT$ {{ total.toLocaleString() }}</span>
+        </div>
+        <div class="flex justify-between text-[15px]">
+          <span class="text-muted">運費</span>
+          <span class="text-ink">{{ total >= 500 ? '免運' : 'NT$ 150' }}</span>
+        </div>
+        <div class="flex justify-between items-center border-t border-ink pt-5">
+          <span class="text-[17px] font-bold text-ink">總計</span>
+          <span class="font-bold text-3xl text-peony">NT$ {{ (total + (total >= 500 ? 0 : 150)).toLocaleString() }}</span>
+        </div>
+        <button
+          @click="goCheckout"
+          class="w-full h-14 bg-ink text-white font-bold rounded-full hover:bg-forest transition-colors"
+        >
+          前往結帳
+        </button>
+      </aside>
+    </div>
+  </template>
+
+  <!-- Confirm Dialog -->
+  <div v-if="confirmVisible" class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-ink/50" @click="confirmVisible = false"></div>
+    <div class="relative bg-white rounded-2xl w-full max-w-[440px] mx-4 p-9 flex flex-col gap-4">
+      <h3 class="font-display font-bold text-[26px] text-ink">移除這個商品？</h3>
+      <p class="text-[15px] text-muted">移除後可以從商品列表重新加入。</p>
+      <div class="flex gap-3 justify-end pt-3">
+        <button @click="confirmVisible = false" class="px-6 py-3 text-[15px] rounded-full border border-line text-ink hover:border-ink transition-colors">取消</button>
+        <button @click="handleDelete" class="px-6 py-3 text-[15px] font-bold rounded-full bg-danger text-white hover:opacity-90 transition-opacity">移除</button>
+      </div>
+    </div>
+  </div>
+</div>

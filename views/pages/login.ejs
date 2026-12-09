@@ -1,0 +1,112 @@
+<div id="app" class="flex flex-col md:flex-row md:min-h-[720px]">
+  <div class="relative md:w-[620px] h-60 md:h-auto shrink-0 bg-forest overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1561181286-d3fee7d55364?w=1000" alt="花店裡的花束" class="absolute inset-0 w-full h-full object-cover" />
+    <p class="absolute left-0 bottom-10 md:bottom-[140px] bg-ink text-petal font-display font-bold text-lg md:text-[22px] pl-6 md:pl-10 pr-8 py-5 rounded-r-[28px]">登入後，訂單與付款狀態都在這裡。</p>
+  </div>
+
+  <div class="flex-1 flex items-center justify-center px-6 py-14">
+    <div class="w-full max-w-[440px] flex flex-col gap-6">
+      <div class="flex gap-8 border-b border-line" role="tablist">
+        <button
+          @click="activeTab = 'login'; errors = {}"
+          role="tab"
+          class="pb-3.5 -mb-px font-display font-black text-[26px] border-b-[3px] transition-colors"
+          :class="activeTab === 'login' ? 'text-ink border-peony' : 'text-[#8A9A91] border-transparent hover:text-ink'"
+        >登入</button>
+        <button
+          @click="activeTab = 'register'; errors = {}"
+          role="tab"
+          class="pb-3.5 -mb-px font-display font-black text-[26px] border-b-[3px] transition-colors"
+          :class="activeTab === 'register' ? 'text-ink border-peony' : 'text-[#8A9A91] border-transparent hover:text-ink'"
+        >註冊</button>
+      </div>
+
+      <!-- Login Form -->
+      <form v-if="activeTab === 'login'" @submit.prevent="handleLogin" class="flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <label for="login-email" class="text-sm font-medium text-ink">Email</label>
+          <input
+            id="login-email"
+            v-model="loginForm.email"
+            type="email"
+            placeholder="請輸入 Email"
+            class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+            :class="errors.email ? 'border-danger' : 'border-line'"
+          />
+          <p v-if="errors.email" class="text-[13px] text-danger">{{ errors.email }}</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="login-password" class="text-sm font-medium text-ink">密碼</label>
+          <input
+            id="login-password"
+            v-model="loginForm.password"
+            type="password"
+            placeholder="請輸入密碼"
+            class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+            :class="errors.password ? 'border-danger' : 'border-line'"
+          />
+          <p v-if="errors.password" class="text-[13px] text-danger">{{ errors.password }}</p>
+        </div>
+
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="w-full h-14 bg-peony text-white font-bold rounded-full hover:bg-peony-dark transition-colors disabled:opacity-50"
+        >
+          {{ submitting ? '登入中...' : '登入' }}
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form v-else @submit.prevent="handleRegister" class="flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <label for="register-name" class="text-sm font-medium text-ink">姓名</label>
+          <input
+            id="register-name"
+            v-model="registerForm.name"
+            type="text"
+            placeholder="請輸入姓名"
+            class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+            :class="errors.name ? 'border-danger' : 'border-line'"
+          />
+          <p v-if="errors.name" class="text-[13px] text-danger">{{ errors.name }}</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="register-email" class="text-sm font-medium text-ink">Email</label>
+          <input
+            id="register-email"
+            v-model="registerForm.email"
+            type="email"
+            placeholder="請輸入 Email"
+            class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+            :class="errors.email ? 'border-danger' : 'border-line'"
+          />
+          <p v-if="errors.email" class="text-[13px] text-danger">{{ errors.email }}</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="register-password" class="text-sm font-medium text-ink">密碼</label>
+          <input
+            id="register-password"
+            v-model="registerForm.password"
+            type="password"
+            placeholder="至少 6 個字元"
+            class="w-full h-[52px] bg-white border rounded-lg px-4 text-[15px] focus:outline-none focus:border-forest transition-colors"
+            :class="errors.password ? 'border-danger' : 'border-line'"
+          />
+          <p v-if="errors.password" class="text-[13px] text-danger">{{ errors.password }}</p>
+        </div>
+
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="w-full h-14 bg-peony text-white font-bold rounded-full hover:bg-peony-dark transition-colors disabled:opacity-50"
+        >
+          {{ submitting ? '註冊中...' : '註冊' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
